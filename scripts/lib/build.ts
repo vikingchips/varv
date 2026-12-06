@@ -126,8 +126,10 @@ export function buildRace(raw: RawRace, log: (...a: unknown[]) => void = () => {
   const centerRaw = buildCenterline(trackLap.points)
   log(`track from #${trackLap.lap.driver_number} lap ${trackLap.lap.lap_number}: ${trackLap.points.length} raw points -> ${centerRaw.length} centre line points`)
 
-  let pitRaw: TrackPoint[] = []
-  for (const [k, p] of pits.slice(0, 12).entries()) {
+  // Pit lane: try several stops, keep plausible candidates (near the track,
+  // 150..1600 m long, at most 200 m away) and use the one with the median length.
+  const candidates: { lane: TrackPoint[]; len: number }[] = []
+  for (const p of pits.slice(0, 20)) {
     const loc = locations.get(p.driver_number) ?? []
     const from = new Date(p.date).getTime() - 40_000
     const to = new Date(p.date).getTime() + 70_000
@@ -138,10 +140,16 @@ export function buildRace(raw: RawRace, log: (...a: unknown[]) => void = () => {
       })
       .map((r) => ({ x: r.x, y: r.y, z: r.z }))
     const lane = buildPitlane(pts, centerRaw)
-    if (lane.length > pitRaw.length) pitRaw = lane
-    if (pitRaw.length > 0 && k >= 5) break
+    if (lane.length < 2) continue
+    const len = polylineLength(lane, false) / 10
+    const maxDist = Math.max(...lane.map((q) => nearestIndex(centerRaw, q).distance)) / 10
+    const ok = len >= 150 && len <= 1600 && maxDist <= 200
+    log(`  pit candidate #${p.driver_number} lap ${p.lap_number}: ${Math.round(len)} m, max ${Math.round(maxDist)} m from track${ok ? '' : ' (rejected)'}`)
+    if (ok) candidates.push({ lane, len })
   }
-  log(`pit lane: ${pitRaw.length} points`)
+  candidates.sort((a, b) => a.len - b.len)
+  const pitRaw: TrackPoint[] = candidates[Math.floor(candidates.length / 2)]?.lane ?? []
+  log(`pit lane: ${pitRaw.length} points from ${candidates.length} candidates`)
 
   const sectorStarts: [number, number] = [0, 0]
   const l = trackLap.lap

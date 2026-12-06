@@ -8,7 +8,7 @@
     "preview": "vite preview --host",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json",
-    "fetch-race": "tsx scripts/fetch-race.ts",
+    "fetch-race": "NODE_USE_ENV_PROXY=1 NODE_NO_WARNINGS=1 tsx scripts/fetch-race.ts",
     "demo-race": "tsx scripts/demo-race.ts"
   },
   "dependencies": {

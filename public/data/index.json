@@ -1,0 +1,13 @@
+{
+ "races": [
+  {
+   "id": "2025-12-silverstone",
+   "year": 2025,
+   "round": 12,
+   "name": "British Grand Prix",
+   "circuit": "Silverstone",
+   "country": "United Kingdom",
+   "date": "2025-07-06"
+  }
+ ]
+}
