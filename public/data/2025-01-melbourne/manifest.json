@@ -1,0 +1,159 @@
+{
+ "formatVersion": 1,
+ "id": "2025-01-melbourne",
+ "year": 2025,
+ "round": 1,
+ "name": "Australian Grand Prix",
+ "circuit": "Melbourne",
+ "country": "Australia",
+ "sessionKey": 9693,
+ "t0": "2025-03-16T03:59:00.000Z",
+ "dt": 0.25,
+ "samples": 30359,
+ "positionScale": 1,
+ "raceStart": 1163.5,
+ "raceEnd": 7289,
+ "totalLaps": 57,
+ "drivers": [
+  {
+   "number": 1,
+   "code": "VER",
+   "name": "Max VERSTAPPEN",
+   "team": "Red Bull Racing",
+   "color": "#3671c6"
+  },
+  {
+   "number": 4,
+   "code": "NOR",
+   "name": "Lando NORRIS",
+   "team": "McLaren",
+   "color": "#ff8000"
+  },
+  {
+   "number": 5,
+   "code": "BOR",
+   "name": "Gabriel BORTOLETO",
+   "team": "Kick Sauber",
+   "color": "#52e252"
+  },
+  {
+   "number": 6,
+   "code": "HAD",
+   "name": "Isack HADJAR",
+   "team": "Racing Bulls",
+   "color": "#6692ff"
+  },
+  {
+   "number": 7,
+   "code": "DOO",
+   "name": "Jack DOOHAN",
+   "team": "Alpine",
+   "color": "#0093cc"
+  },
+  {
+   "number": 10,
+   "code": "GAS",
+   "name": "Pierre GASLY",
+   "team": "Alpine",
+   "color": "#0093cc"
+  },
+  {
+   "number": 12,
+   "code": "ANT",
+   "name": "Kimi ANTONELLI",
+   "team": "Mercedes",
+   "color": "#27f4d2"
+  },
+  {
+   "number": 14,
+   "code": "ALO",
+   "name": "Fernando ALONSO",
+   "team": "Aston Martin",
+   "color": "#229971"
+  },
+  {
+   "number": 16,
+   "code": "LEC",
+   "name": "Charles LECLERC",
+   "team": "Ferrari",
+   "color": "#e80020"
+  },
+  {
+   "number": 18,
+   "code": "STR",
+   "name": "Lance STROLL",
+   "team": "Aston Martin",
+   "color": "#229971"
+  },
+  {
+   "number": 22,
+   "code": "TSU",
+   "name": "Yuki TSUNODA",
+   "team": "Racing Bulls",
+   "color": "#6692ff"
+  },
+  {
+   "number": 23,
+   "code": "ALB",
+   "name": "Alexander ALBON",
+   "team": "Williams",
+   "color": "#64c4ff"
+  },
+  {
+   "number": 27,
+   "code": "HUL",
+   "name": "Nico HULKENBERG",
+   "team": "Kick Sauber",
+   "color": "#52e252"
+  },
+  {
+   "number": 30,
+   "code": "LAW",
+   "name": "Liam LAWSON",
+   "team": "Red Bull Racing",
+   "color": "#3671c6"
+  },
+  {
+   "number": 31,
+   "code": "OCO",
+   "name": "Esteban OCON",
+   "team": "Haas F1 Team",
+   "color": "#b6babd"
+  },
+  {
+   "number": 44,
+   "code": "HAM",
+   "name": "Lewis HAMILTON",
+   "team": "Ferrari",
+   "color": "#e80020"
+  },
+  {
+   "number": 55,
+   "code": "SAI",
+   "name": "Carlos SAINZ",
+   "team": "Williams",
+   "color": "#64c4ff"
+  },
+  {
+   "number": 63,
+   "code": "RUS",
+   "name": "George RUSSELL",
+   "team": "Mercedes",
+   "color": "#27f4d2"
+  },
+  {
+   "number": 81,
+   "code": "PIA",
+   "name": "Oscar PIASTRI",
+   "team": "McLaren",
+   "color": "#ff8000"
+  },
+  {
+   "number": 87,
+   "code": "BEA",
+   "name": "Oliver BEARMAN",
+   "team": "Haas F1 Team",
+   "color": "#b6babd"
+  }
+ ]
+}

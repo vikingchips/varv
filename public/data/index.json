@@ -1,6 +1,15 @@
 {
  "races": [
   {
+   "id": "2025-15-zandvoort",
+   "year": 2025,
+   "round": 15,
+   "name": "Dutch Grand Prix",
+   "circuit": "Zandvoort",
+   "country": "Netherlands",
+   "date": "2025-08-31"
+  },
+  {
    "id": "2025-12-silverstone",
    "year": 2025,
    "round": 12,
@@ -8,6 +17,15 @@
    "circuit": "Silverstone",
    "country": "United Kingdom",
    "date": "2025-07-06"
+  },
+  {
+   "id": "2025-01-melbourne",
+   "year": 2025,
+   "round": 1,
+   "name": "Australian Grand Prix",
+   "circuit": "Melbourne",
+   "country": "Australia",
+   "date": "2025-03-16"
   }
  ]
 }

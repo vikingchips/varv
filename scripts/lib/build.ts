@@ -112,7 +112,7 @@ export function buildRace(raw: RawRace, log: (...a: unknown[]) => void = () => {
     lapsByDriver.set(l.driver_number, arr)
   }
   for (const arr of lapsByDriver.values()) arr.sort((a, b) => a.lap_number - b.lap_number)
-  const totalLaps = Math.max(0, ...laps.map((l) => l.lap_number))
+  const maxLapNumber = Math.max(0, ...laps.map((l) => l.lap_number))
 
   const lastPos = new Map<number, number>()
   for (const p of [...positions].sort((a, b) => a.date.localeCompare(b.date))) lastPos.set(p.driver_number, p.position)
@@ -197,6 +197,9 @@ export function buildRace(raw: RawRace, log: (...a: unknown[]) => void = () => {
     : wl?.date_start && wl.lap_duration
       ? rel(wl.date_start) + wl.lap_duration
       : samples * DT
+  // OpenF1 sometimes adds a lap that starts at the chequered flag; it is not a race lap.
+  const totalLaps =
+    winnerLaps.filter((l) => !l.date_start || rel(l.date_start) < raceEnd - 5).reduce((m, l) => Math.max(m, l.lap_number), 0) || maxLapNumber
   log(`race start ${fmt(raceStart)}, end ${fmt(raceEnd)}, ${totalLaps} laps`)
 
   // ---- Timing ----
