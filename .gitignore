@@ -1,0 +1,10 @@
+node_modules
+dist
+.cache
+*.log
+.vercel
+test-results
+tools/fonts
+
+# Synthetic demo race (npm run demo-race), never committed
+public/data/2025-00-syntetisk

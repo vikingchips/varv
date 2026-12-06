@@ -1,0 +1,41 @@
+{
+  "name": "f1-ar",
+  "version": "1.0.0",
+  "description": "F1-race som AR-bordsmodell för Meta Quest 3 (WebXR)",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc -p tsconfig.json && vite build",
+    "preview": "vite preview --host",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json",
+    "fetch-race": "tsx scripts/fetch-race.ts",
+    "demo-race": "tsx scripts/demo-race.ts"
+  },
+  "dependencies": {
+    "@pmndrs/uikit": "^1.0.78",
+    "@preact/signals-core": "^1.14.5",
+    "@react-three/fiber": "^9.8.2",
+    "@react-three/handle": "^6.6.32",
+    "@react-three/uikit": "^1.0.78",
+    "@react-three/uikit-default": "^1.0.78",
+    "@react-three/uikit-lucide": "^1.0.78",
+    "@react-three/xr": "^6.6.32",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  },
+  "private": true,
+  "type": "module"
+}

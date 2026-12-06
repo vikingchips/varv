@@ -1,0 +1,18 @@
+// Generates src/fonts/inter-ext.json (MSDF Inter with Latin-1 + Latin Extended-A)
+// from the Inter OTF files in tools/fonts/. Needs the dev server: npm run dev.
+const { chromium } = require('playwright')
+const { writeFileSync, mkdirSync } = require('fs')
+;(async () => {
+  const browser = await chromium.launch()
+  const page = await browser.newPage()
+  page.on('console', (m) => console.log('page:', m.text()))
+  await page.goto(process.argv[2] ?? 'http://localhost:5173/tools/fontgen.html')
+  await page.waitForFunction(() => window.__font || window.__fontError, null, { timeout: 120000 })
+  const err = await page.evaluate(() => window.__fontError)
+  if (err) throw new Error(err)
+  const font = await page.evaluate(() => window.__font)
+  mkdirSync('src/fonts', { recursive: true })
+  writeFileSync('src/fonts/inter-ext.json', JSON.stringify(font))
+  console.log('keys', Object.keys(font.medium), 'chars', font.medium.chars?.length ?? Object.values(font.medium)[0]?.chars?.length)
+  await browser.close()
+})()
