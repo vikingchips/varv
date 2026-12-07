@@ -6,7 +6,7 @@ import type { Race } from '../data/loadRace.ts'
 import { trackStatusAt } from '../data/raceState.ts'
 import { useClock } from '../playback/clock.ts'
 import { toModel, type ModelSpace } from './coords.ts'
-import { labelTexture } from './labels.ts'
+import { labelTexture, noRaycast } from './labels.ts'
 
 export const TRACK_WIDTH = 0.011
 const PIT_WIDTH = 0.005
@@ -207,7 +207,7 @@ function CornerLabel({ text, position }: { text: string; position: Vector3 }) {
   const { texture, aspect } = useMemo(() => labelTexture(text, { fg: '#d7dbe2', bold: false }), [text])
   const h = 0.011
   return (
-    <sprite position={position} scale={[h * aspect, h, 1]} renderOrder={2}>
+    <sprite position={position} scale={[h * aspect, h, 1]} renderOrder={2} raycast={noRaycast}>
       <spriteMaterial map={texture} transparent depthWrite={false} opacity={0.75} />
     </sprite>
   )

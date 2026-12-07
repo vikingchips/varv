@@ -3,7 +3,7 @@ import { signal } from '@preact/signals-core'
 import { useFrame } from '@react-three/fiber'
 import { Container, Text } from '@react-three/uikit'
 import { Slider } from '@react-three/uikit-default'
-import { ChevronLeft, ChevronRight, Crosshair, Lock, LockOpen, LogOut, Pause, Play, RotateCcw, RotateCw } from '@react-three/uikit-lucide'
+import { ChevronLeft, ChevronRight, Lock, LockOpen, LogOut, MapPin, Pause, PanelsTopLeft, Play, RotateCcw, RotateCw } from '@react-three/uikit-lucide'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { Telemetry } from '../../shared/format.ts'
 import { loadTelemetry, type Race } from '../data/loadRace.ts'
@@ -18,16 +18,20 @@ import {
   type StandingRow,
 } from '../data/raceState.ts'
 import { SPEEDS, useClock, useClockSample } from '../playback/clock.ts'
+import { SIZES, useView, type ModelSize } from '../scene/view.ts'
 import { fontFamilies } from './fonts.ts'
 import { C, STATUS, TYRE } from './theme.ts'
 
 export const MAIN_WIDTH = 420
 export const SIDE_WIDTH = 320
+export const CONTROL_BAR_WIDTH = 560
 
-function Panel({ width, children }: { width: number; children: ReactNode }) {
+function Panel({ width, children, maxHeight }: { width: number; children: ReactNode; maxHeight?: `${number}%` }) {
   return (
     <Container
       width={width}
+      maxHeight={maxHeight}
+      flexShrink={maxHeight ? 1 : 0}
       flexDirection="column"
       padding={14}
       gap={10}
@@ -69,7 +73,11 @@ function Button({ onClick, children, active, width }: { onClick: () => void; chi
 
 // ---------- Main panel: header, standings, controls ----------
 
-export function MainPanel({ race, inXR, onRecenter, onExit }: { race: Race; inXR: boolean; onRecenter?: () => void; onExit?: () => void }) {
+/**
+ * Header, standings and (in AR) the controls. On a screen the controls are in
+ * the separate ControlBar and the standings scroll when the window is low.
+ */
+export function MainPanel({ race, inXR, onExit }: { race: Race; inXR: boolean; onExit?: () => void }) {
   const t = useClockSample(4)
   const { manifest, timing } = race
   const rows = useMemo(() => standingsAt(manifest, timing, t), [manifest, timing, t])
@@ -79,8 +87,8 @@ export function MainPanel({ race, inXR, onRecenter, onExit }: { race: Race; inXR
   const [mode, setMode] = useState<'interval' | 'leader'>('interval')
 
   return (
-    <Panel width={MAIN_WIDTH}>
-      <Container flexDirection="row" justifyContent="space-between" alignItems="flex-end">
+    <Panel width={MAIN_WIDTH} maxHeight={inXR ? undefined : '100%'}>
+      <Container flexDirection="row" justifyContent="space-between" alignItems="flex-end" flexShrink={0}>
         <Container flexDirection="column" flexShrink={1}>
           <Text fontSize={17} fontWeight="bold" color={C.text}>
             {`${manifest.name} ${manifest.year}`}
@@ -132,13 +140,14 @@ export function MainPanel({ race, inXR, onRecenter, onExit }: { race: Race; inXR
         </Container>
       </Container>
 
-      <Container flexDirection="column" gap={2}>
+      <Container flexDirection="column" gap={2} flexShrink={1} overflow="scroll" scrollbarWidth={inXR ? 0 : 6} scrollbarColor={C.panelBorder}>
         {rows.map((r, i) => (
           <StandingLine key={r.driver.number} row={r} first={i === 0} mode={mode} />
         ))}
       </Container>
 
-      <Controls race={race} inXR={inXR} onRecenter={onRecenter} onExit={onExit} />
+      {inXR && <Controls race={race} inXR onExit={onExit} />}
+      {inXR && <ViewControls />}
     </Panel>
   )
 }
@@ -206,7 +215,52 @@ function StandingLine({ row, first, mode }: { row: StandingRow; first: boolean; 
   )
 }
 
-function Controls({ race, inXR, onRecenter, onExit }: { race: Race; inXR: boolean; onRecenter?: () => void; onExit?: () => void }) {
+/** Timeline and playback buttons as a bar of their own at the bottom of the screen (screen mode). */
+export function ControlBar({ race }: { race: Race }) {
+  return (
+    <Panel width={CONTROL_BAR_WIDTH}>
+      <Controls race={race} inXR={false} />
+    </Panel>
+  )
+}
+
+/** AR only: model size presets, placement mode, bring the panels. */
+function ViewControls() {
+  const size = useView((s) => s.size)
+  const placing = useView((s) => s.placing)
+  const { setSize, setPlacing, panelsHere } = useView.getState()
+  const icon = { width: 18, height: 18, color: C.text }
+  return (
+    <Container flexDirection="column" gap={6}>
+      <Text fontSize={11} color={C.muted}>
+        {placing ? 'SIKTA PÅ GOLV ELLER BORD OCH TRYCK AVTRYCKAREN / NYP' : 'STORLEK OCH PLACERING'}
+      </Text>
+      <Container flexDirection="row" gap={6} justifyContent="center" flexWrap="wrap">
+        {(Object.keys(SIZES) as ModelSize[]).map((k) => (
+          <Button key={k} onClick={() => setSize(k)} active={size === k} width={60}>
+            <Text fontSize={13} fontWeight="bold" color={C.text}>
+              {SIZES[k].label}
+            </Text>
+          </Button>
+        ))}
+        <Button onClick={() => setPlacing(!placing)} active={placing}>
+          <MapPin {...icon} />
+          <Text fontSize={13} color={C.text}>
+            Placera
+          </Text>
+        </Button>
+        <Button onClick={panelsHere}>
+          <PanelsTopLeft {...icon} />
+          <Text fontSize={13} color={C.text}>
+            Panelerna hit
+          </Text>
+        </Button>
+      </Container>
+    </Container>
+  )
+}
+
+function Controls({ race, inXR, onExit }: { race: Race; inXR: boolean; onExit?: () => void }) {
   const { playing, speed, locked, toggle, nudge, seek, setSpeed, setLocked, min, max } = useClock()
   const t = useClockSample(4)
   const laps = useMemo(() => leaderLapStarts(race.manifest, race.timing), [race])
@@ -264,11 +318,6 @@ function Controls({ race, inXR, onRecenter, onExit }: { race: Race; inXR: boolea
         <Button onClick={() => setLocked(!locked)} active={locked}>
           {locked ? <Lock {...icon} /> : <LockOpen {...icon} />}
         </Button>
-        {inXR && onRecenter && (
-          <Button onClick={onRecenter}>
-            <Crosshair {...icon} />
-          </Button>
-        )}
         {inXR && onExit && (
           <Button onClick={onExit}>
             <LogOut {...icon} />

@@ -296,6 +296,10 @@ export function buildRace(raw: RawRace, log: (...a: unknown[]) => void = () => {
 export function writeRace(built: BuiltRace, root: string, indexDate: string): string {
   const { manifest } = built
   const dir = join(root, manifest.id)
+  const indexFile = join(root, 'index.json')
+  const index: RaceIndex = existsSync(indexFile) ? JSON.parse(readFileSync(indexFile, 'utf8')) : { races: [] }
+  // Keep a video link set earlier unless a new one is given.
+  manifest.youtube ??= index.races.find((r) => r.id === manifest.id)?.youtube
   mkdirSync(join(dir, 'telemetry'), { recursive: true })
   writeFileSync(join(dir, 'manifest.json'), JSON.stringify(manifest, null, 1))
   writeFileSync(join(dir, 'track.json'), JSON.stringify(built.track))
@@ -303,10 +307,8 @@ export function writeRace(built: BuiltRace, root: string, indexDate: string): st
   writeFileSync(join(dir, 'positions.bin'), new Uint8Array(built.positions.buffer, built.positions.byteOffset, built.positions.byteLength))
   for (const [n, buf] of built.telemetry) writeFileSync(join(dir, 'telemetry', `${n}.bin`), buf)
 
-  const indexFile = join(root, 'index.json')
-  const index: RaceIndex = existsSync(indexFile) ? JSON.parse(readFileSync(indexFile, 'utf8')) : { races: [] }
   index.races = index.races.filter((r) => r.id !== manifest.id)
-  index.races.push({ id: manifest.id, year: manifest.year, round: manifest.round, name: manifest.name, circuit: manifest.circuit, country: manifest.country, date: indexDate })
+  index.races.push({ id: manifest.id, year: manifest.year, round: manifest.round, name: manifest.name, circuit: manifest.circuit, country: manifest.country, date: indexDate, ...(manifest.youtube ? { youtube: manifest.youtube } : {}) })
   index.races.sort((a, b) => b.date.localeCompare(a.date))
   writeFileSync(indexFile, JSON.stringify(index, null, 1))
   return dir

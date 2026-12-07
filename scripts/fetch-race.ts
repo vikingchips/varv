@@ -34,6 +34,7 @@ const { values: args } = parseArgs({
     'session-key': { type: 'string' },
     list: { type: 'boolean', default: false },
     'skip-telemetry': { type: 'boolean', default: false },
+    youtube: { type: 'string' }, // exact video link for the race (optional)
   },
 })
 
@@ -101,6 +102,7 @@ async function main() {
   const circuit = await multiviewerCircuit(session.circuit_key, session.year)
   const raw: RawRace = { session, round, name, drivers, laps, positions, intervals, stints, pits, raceControl, locations, carData, circuit }
   const built = buildRace(raw, log)
+  if (args.youtube) built.manifest.youtube = args.youtube
   const dir = writeRace(built, OUT_ROOT, session.date_start.slice(0, 10))
   log(`\nWrote ${dir}`)
 }

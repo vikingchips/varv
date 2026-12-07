@@ -6,6 +6,7 @@ import { useClock } from '../playback/clock.ts'
 import { Cars } from './Cars.tsx'
 import { modelSpace } from './coords.ts'
 import { basePlateGeometry, Track } from './Track.tsx'
+import { useView } from './view.ts'
 
 /**
  * The table model: base plate (grab it to move / rotate / scale with one or
@@ -15,6 +16,8 @@ export const RaceModel = forwardRef<Group, { race: Race }>(function RaceModel({ 
   const ms = useMemo(() => modelSpace(race.track), [race])
   const plate = useMemo(() => basePlateGeometry(ms), [ms])
   const locked = useClock((s) => s.locked)
+  // At floor sizes a dark plate would hide the real floor; keep it faint.
+  const big = useView((s) => s.size !== 'table')
 
   return (
     <HandleTarget ref={ref}>
@@ -22,11 +25,11 @@ export const RaceModel = forwardRef<Group, { race: Race }>(function RaceModel({ 
         targetRef="from-context"
         translate
         rotate={{ x: false, y: true, z: false }}
-        scale={{ uniform: true }}
+        scale={{ uniform: true, x: [0.1, 60], y: [0.1, 60], z: [0.1, 60] }}
         filter={() => !useClock.getState().locked}
       >
         <mesh geometry={plate} position-y={-0.0005}>
-          <meshStandardMaterial color={locked ? '#0c0d10' : '#12151b'} roughness={0.95} transparent opacity={0.82} />
+          <meshStandardMaterial color={locked ? '#0c0d10' : '#12151b'} roughness={0.95} transparent opacity={big ? 0.4 : 0.82} depthWrite={!big} />
         </mesh>
       </Handle>
       <Track race={race} ms={ms} />

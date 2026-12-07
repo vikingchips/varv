@@ -9,6 +9,13 @@ export interface LabelTexture {
 
 const cache = new Map<string, LabelTexture>()
 
+/**
+ * Raycast override for label sprites. THREE.Sprite.raycast needs
+ * raycaster.camera, which XR ray pointers do not set: it throws and stops all
+ * pointer events in the scene. Labels are not interactive, so skip them.
+ */
+export function noRaycast(): void {}
+
 export function labelTexture(text: string, opts: { fg?: string; bg?: string; accent?: string; bold?: boolean } = {}): LabelTexture {
   const key = JSON.stringify([text, opts])
   const hit = cache.get(key)

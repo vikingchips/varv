@@ -5,7 +5,7 @@ import type { Race } from '../data/loadRace.ts'
 import { carPositionAt } from '../data/raceState.ts'
 import { useClock } from '../playback/clock.ts'
 import { toModel, type ModelSpace } from './coords.ts'
-import { labelTexture } from './labels.ts'
+import { labelTexture, noRaycast } from './labels.ts'
 
 const CAR_LENGTH = 0.016
 const CAR_RADIUS = 0.0042
@@ -16,6 +16,11 @@ export function Cars({ race, ms }: { race: Race; ms: ModelSpace }) {
   const geometry = useMemo(() => {
     const g = new CapsuleGeometry(CAR_RADIUS, CAR_LENGTH - CAR_RADIUS * 2, 4, 10)
     g.rotateZ(Math.PI / 2) // lie along x
+    return g
+  }, [])
+  const hitGeometry = useMemo(() => {
+    const g = new CapsuleGeometry(CAR_RADIUS * 2, CAR_LENGTH * 1.5, 2, 6)
+    g.rotateZ(Math.PI / 2)
     return g
   }, [])
   const groups = useRef<(Group | null)[]>([])
@@ -72,25 +77,22 @@ export function Cars({ race, ms }: { race: Race; ms: ModelSpace }) {
     <group>
       {cars.map((c, i) => (
         <group key={c.driver.number} ref={(g) => void (groups.current[i] = g)} visible={false}>
+          <mesh geometry={geometry} material={c.material} />
+          {/* Invisible, larger hit area: the cars are small at table size. */}
           <mesh
-            geometry={geometry}
-            material={c.material}
-            onClick={(e) => {
-              e.stopPropagation()
-              select(c.driver.number)
-            }}
-          />
-          <mesh ref={(m) => void (rings.current[i] = m)} rotation={[-Math.PI / 2, 0, 0]} position={[0, -CAR_RADIUS + 0.0003, 0]} visible={false}>
-            <ringGeometry args={[CAR_LENGTH * 0.75, CAR_LENGTH * 0.95, 32]} />
-            <meshBasicMaterial color="#ffffff" toneMapped={false} transparent opacity={0.9} />
-          </mesh>
-          <sprite
-            ref={(s) => void (labels.current[i] = s)}
+            geometry={hitGeometry}
             onClick={(e) => {
               e.stopPropagation()
               select(c.driver.number)
             }}
           >
+            <meshBasicMaterial visible={false} />
+          </mesh>
+          <mesh ref={(m) => void (rings.current[i] = m)} rotation={[-Math.PI / 2, 0, 0]} position={[0, -CAR_RADIUS + 0.0003, 0]} visible={false}>
+            <ringGeometry args={[CAR_LENGTH * 0.75, CAR_LENGTH * 0.95, 32]} />
+            <meshBasicMaterial color="#ffffff" toneMapped={false} transparent opacity={0.9} />
+          </mesh>
+          <sprite ref={(s) => void (labels.current[i] = s)} raycast={noRaycast}>
             <spriteMaterial map={c.label.texture} transparent depthWrite={false} />
           </sprite>
         </group>

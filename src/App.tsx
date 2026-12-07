@@ -3,19 +3,33 @@ import { Canvas } from '@react-three/fiber'
 import { createXRStore, noEvents, PointerEvents, XR } from '@react-three/xr'
 import { Suspense, useEffect, useState } from 'react'
 import { useStore } from 'zustand'
-import type { RaceIndex } from '../shared/format.ts'
+import { youtubeLink, type RaceIndex } from '../shared/format.ts'
 import { loadIndex, loadRace, type Race } from './data/loadRace.ts'
 import { useClock } from './playback/clock.ts'
 import { Scene } from './scene/Scene.tsx'
 
 setPreferredColorScheme('dark')
 
+const CLICK_MS = 1500
+
 const xrStore = createXRStore({
   // Our own "Starta AR" button starts the session; no browser-offered VR session.
   offerSession: false,
-  hand: { touchPointer: true },
-  controller: { teleportPointer: false },
+  // Controller layouts and models from our own site, not the jsDelivr CDN: without
+  // a layout @pmndrs/xr creates no controller and so no pointer.
+  baseAssetPath: new URL('xr-profiles/', location.origin + import.meta.env.BASE_URL).href,
+  defaultControllerProfileId: 'meta-quest-touch-plus',
+  // Real surfaces for placing the model, and anchors to keep it fixed in the room.
+  hitTest: true,
+  anchors: true,
+  // A press only counts as a click if released within clickThresholdMs (default 300 ms);
+  // a calm trigger pull or pinch is often slower, and then nothing happened.
+  hand: { touchPointer: { clickThresholdMs: CLICK_MS }, rayPointer: { clickThresholdMs: CLICK_MS }, grabPointer: { clickThresholdMs: CLICK_MS } },
+  controller: { teleportPointer: false, rayPointer: { clickThresholdMs: CLICK_MS }, grabPointer: { clickThresholdMs: CLICK_MS } },
 })
+
+// Lets the browser tests (tests/e2e) drive the emulator.
+if (import.meta.env.DEV) (window as unknown as { __xr: typeof xrStore }).__xr = xrStore
 
 function useHashRoute(): [string | null, (id: string | null) => void] {
   const read = () => decodeURIComponent(location.hash.replace(/^#\/?/, '')) || null
@@ -57,6 +71,9 @@ function StartPage({ onPick }: { onPick: (id: string) => void }) {
                 {r.year} · runda {r.round} · {r.circuit}
               </span>
             </button>
+            <a className="yt" href={youtubeLink(r)} target="_blank" rel="noreferrer">
+              ▶ YouTube
+            </a>
           </li>
         ))}
       </ul>
@@ -110,6 +127,11 @@ function RaceView({ id, onBack }: { id: string; onBack: () => void }) {
             ← Race
           </button>
           <span className="title">{race ? `${race.manifest.name} ${race.manifest.year}` : 'Laddar…'}</span>
+          {race && (
+            <a className="link yt" href={youtubeLink(race.manifest)} target="_blank" rel="noreferrer">
+              ▶ Se på YouTube
+            </a>
+          )}
           <button className="primary" disabled={!race} onClick={() => xrStore.enterAR()} title={arSupported ? '' : 'AR stöds inte i den här webbläsaren (emulatorn används på localhost)'}>
             Starta AR
           </button>

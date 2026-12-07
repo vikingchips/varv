@@ -23,6 +23,8 @@ export interface RaceIndexEntry {
   circuit: string // e.g. "Monza"
   country: string
   date: string // ISO date of the race
+  /** optional exact video link; without it the app links to a search on F1's YouTube channel */
+  youtube?: string
 }
 
 export interface RaceIndex {
@@ -46,6 +48,7 @@ export interface RaceManifest {
   circuit: string
   country: string
   sessionKey: number
+  youtube?: string
   t0: string // ISO timestamp of sample 0
   dt: number // seconds between samples
   samples: number // samples per driver
@@ -166,4 +169,9 @@ export interface TimingData {
   drivers: DriverTiming[]
   trackStatus: TrackStatusEntry[]
   raceControl: RaceControlMessage[]
+}
+
+/** Link to the race on YouTube: the stored video, else a search on the official F1 channel. */
+export function youtubeLink(r: { year: number; name: string; youtube?: string }): string {
+  return r.youtube ?? `https://www.youtube.com/@Formula1/search?query=${encodeURIComponent(`${r.year} ${r.name} race highlights`)}`
 }
