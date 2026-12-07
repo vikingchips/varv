@@ -306,8 +306,8 @@ export function heightOf(tags: Record<string, string>, kind: EnvKind): number {
 
 // ---------- Overpass ----------
 
-// Public Overpass instances, tried in order (the main one resets connections from some networks).
-const OVERPASS = ['https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass-api.de/api/interpreter']
+// Public Overpass instances, tried in turn. (overpass-api.de resets connections from some networks, e.g. cloud egress.)
+const OVERPASS = ['https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']
 const CACHE_DIR = join(process.cwd(), '.cache', 'osm')
 
 interface OsmGeom {
