@@ -41,3 +41,8 @@ export function toModel<T extends { x: number; y: number; z: number }>(ms: Model
   out.z = -y * ms.s
   return out
 }
+
+/** Model length of `m` real metres (track units are 1/10 m). */
+export function metres(ms: ModelSpace, m: number): number {
+  return m * 10 * ms.s
+}

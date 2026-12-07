@@ -1,4 +1,4 @@
-import { telemetryViews, type RaceIndex, type RaceManifest, type Telemetry, type TimingData, type TrackData } from '../../shared/format.ts'
+import { telemetryViews, type EnvironmentData, type RaceIndex, type RaceManifest, type Telemetry, type TimingData, type TrackData } from '../../shared/format.ts'
 
 export interface Race {
   manifest: RaceManifest
@@ -47,4 +47,10 @@ export function loadTelemetry(race: Race, driver: number): Promise<Telemetry | n
     telemetryCache.set(key, p)
   }
   return p
+}
+
+/** Surroundings from OpenStreetMap, if the race has them; loaded after the race itself. */
+export function loadEnvironment(race: Race): Promise<EnvironmentData | null> {
+  if (!race.manifest.environment) return Promise.resolve(null)
+  return json<EnvironmentData>(`${base()}/${race.manifest.id}/environment.json`).catch(() => null)
 }

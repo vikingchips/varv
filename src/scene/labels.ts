@@ -20,10 +20,22 @@ export function labelTexture(text: string, opts: { fg?: string; bg?: string; acc
   const key = JSON.stringify([text, opts])
   const hit = cache.get(key)
   if (hit) return hit
+  const canvas = document.createElement('canvas')
+  const aspect = drawLabel(canvas, text, opts)
+  const texture = new CanvasTexture(canvas)
+  texture.colorSpace = SRGBColorSpace
+  texture.minFilter = LinearFilter
+  texture.generateMipmaps = false
+  const res = { texture, aspect }
+  cache.set(key, res)
+  return res
+}
+
+/** Draws a label into a canvas (resizing it); returns width / height. */
+export function drawLabel(canvas: HTMLCanvasElement, text: string, opts: { fg?: string; bg?: string; accent?: string; bold?: boolean } = {}): number {
   const fontPx = 64
   const pad = 18
   const accentW = opts.accent ? 14 : 0
-  const canvas = document.createElement('canvas')
   const ctx = canvas.getContext('2d')!
   const font = `${opts.bold === false ? 500 : 700} ${fontPx}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`
   ctx.font = font
@@ -45,13 +57,7 @@ export function labelTexture(text: string, opts: { fg?: string; bg?: string; acc
   ctx.fillStyle = opts.fg ?? '#ffffff'
   ctx.textBaseline = 'middle'
   ctx.fillText(text, pad + accentW, h / 2 + 2)
-  const texture = new CanvasTexture(canvas)
-  texture.colorSpace = SRGBColorSpace
-  texture.minFilter = LinearFilter
-  texture.generateMipmaps = false
-  const res = { texture, aspect: w / h }
-  cache.set(key, res)
-  return res
+  return w / h
 }
 
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {

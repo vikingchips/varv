@@ -97,7 +97,22 @@ try {
       while (m.parent && !(m.parent.matrixAutoUpdate === false && m.parent.parent?.constructor.name !== 'Group')) m = m.parent
       return m
     }
-    w.__t = { sleep, right, rayObject, findText, clickText, moveAway, press, model }
+    /** Length in the room (m) of the first visible car, and the true 5.6 m car at the current model scale. */
+    const carLengths = async (race) => {
+      const track = await (await fetch(`data/${race}/track.json`)).json()
+      const pts = [...track.centerline, ...track.pitlane]
+      const ext = Math.max(Math.max(...pts.map((p) => p.x)) - Math.min(...pts.map((p) => p.x)), Math.max(...pts.map((p) => p.y)) - Math.min(...pts.map((p) => p.y)))
+      const s = 0.8 / ext // model metres per track unit (MODEL_SIZE 0.8)
+      let car
+      scene().traverse((o) => {
+        if (!car && o.isGroup && o.visible && o.children.some((c) => c.isSprite) && o.children.some((c) => c.geometry?.type === 'CapsuleGeometry')) car = o
+      })
+      if (!car) return null
+      const V = car.position.constructor
+      const m = model()
+      return { car: car.getWorldScale(new V()).x * 5.6, trueLength: 5.6 * 10 * s * m.getWorldScale(new V()).x }
+    }
+    w.__t = { sleep, right, rayObject, findText, clickText, moveAway, press, model, carLengths }
   })
 
   const inputs = await page.evaluate(() => window.__xr.getState().inputSourceStates.map((s) => `${s.type}/${s.inputSource.handedness}`))
@@ -124,6 +139,8 @@ try {
     return { res, size: window.__view.getState().size, scale: m.getWorldScale(new V()).x, y: m.getWorldPosition(new V()).y }
   })
   check(huge.size === 'huge' && Math.abs(huge.scale - 25) < 0.01 && Math.abs(huge.y) < 0.01, 'Enorm: skala 25 på golvet', JSON.stringify(huge))
+  const hugeCar = await page.evaluate((race) => window.__t.carLengths(race), RACE)
+  check(hugeCar && Math.abs(hugeCar.car / hugeCar.trueLength - 1) < 0.01, 'Enorm: bilarna är 1:1 mot banan', JSON.stringify(hugeCar))
 
   const placed = await page.evaluate(async () => {
     await window.__t.clickText('Bord')
@@ -144,6 +161,19 @@ try {
     return { placing, ringVisible: ring.visible, target: target?.toArray(), at: at.toArray(), dist: target ? at.distanceTo(target) : null, after: window.__view.getState().placing }
   })
   check(placed.placing && placed.ringVisible && placed.dist != null && placed.dist < 0.02 && !placed.after, 'Placera: modellen hamnar där strålen träffar', JSON.stringify(placed))
+
+  const tableCar = await page.evaluate((race) => window.__t.carLengths(race), RACE)
+  check(tableCar && tableCar.car >= 0.0139 && tableCar.car >= tableCar.trueLength * 0.999, 'Bord: bilarna är minst 1,4 cm och aldrig mindre än 1:1', JSON.stringify(tableCar))
+
+  const env = await page.evaluate(async () => {
+    const e = window.__three.scene.getObjectByName('environment')
+    if (!e) return { exists: false }
+    const before = e.visible
+    await window.__t.clickText('Omgivning')
+    return { exists: true, before, after: e.visible }
+  })
+  check(!env.exists || (env.before && !env.after), env.exists ? 'Omgivning: knappen döljer byggnaderna' : 'Omgivning: inga OSM-data för racet (hoppar över)', JSON.stringify(env))
+  if (env.exists) await page.evaluate(() => window.__view.getState().setEnvironment(true))
 
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/xr.png` })
   const bad = errors.filter((e) => !/favicon|Download the React DevTools/.test(e))

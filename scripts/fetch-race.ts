@@ -7,6 +7,7 @@
 // Raw responses are cached in .cache/ so re-running only redoes the processing.
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
+import { writeEnvironment } from './lib/environment.ts'
 import { buildRace, raceId, timeWindow, writeRace, type RawRace } from './lib/build.ts'
 import {
   multiviewerCircuit,
@@ -34,7 +35,9 @@ const { values: args } = parseArgs({
     'session-key': { type: 'string' },
     list: { type: 'boolean', default: false },
     'skip-telemetry': { type: 'boolean', default: false },
-    youtube: { type: 'string' }, // exact video link for the race (optional)
+    youtube: { type: 'string' },
+    lat: { type: 'string' }, // circuit centre for the OSM surroundings, if not in scripts/lib/osm.ts
+    lon: { type: 'string' }, // exact video link for the race (optional)
   },
 })
 
@@ -105,6 +108,9 @@ async function main() {
   if (args.youtube) built.manifest.youtube = args.youtube
   const dir = writeRace(built, OUT_ROOT, session.date_start.slice(0, 10))
   log(`\nWrote ${dir}`)
+  // Surroundings from OpenStreetMap; the race works without them.
+  const centre = args.lat && args.lon ? { lat: Number(args.lat), lon: Number(args.lon) } : undefined
+  await writeEnvironment(dir, centre, log).catch((e) => log(`No surroundings: ${e.message}`))
 }
 
 main().catch((e) => {

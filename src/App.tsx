@@ -77,6 +77,7 @@ function StartPage({ onPick }: { onPick: (id: string) => void }) {
           </li>
         ))}
       </ul>
+      <p className="muted small">Data: OpenF1 (inofficiell). Byggnader och miljö runt banorna: © OpenStreetMap contributors (ODbL).</p>
     </main>
   )
 }

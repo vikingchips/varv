@@ -11,7 +11,8 @@
     "fetch-race": "NODE_USE_ENV_PROXY=1 NODE_NO_WARNINGS=1 tsx scripts/fetch-race.ts",
     "demo-race": "tsx scripts/demo-race.ts",
     "xr-profiles": "tsx scripts/copy-xr-profiles.ts",
-    "test:xr": "NODE_PATH=/opt/node-tools/node_modules node tests/e2e/xr.mjs"
+    "test:xr": "NODE_PATH=/opt/node-tools/node_modules node tests/e2e/xr.mjs",
+    "fetch-env": "NODE_USE_ENV_PROXY=1 NODE_NO_WARNINGS=1 tsx scripts/fetch-env.ts"
   },
   "dependencies": {
     "@pmndrs/uikit": "^1.0.78",

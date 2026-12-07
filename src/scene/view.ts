@@ -18,6 +18,9 @@ interface ViewState {
   placeRequest: number
   /** incremented to bring the panels in front of the user */
   panelsRequest: number
+  /** show buildings, grandstands, woods and water around the track */
+  environment: boolean
+  setEnvironment: (v: boolean) => void
   setSize: (size: ModelSize) => void
   setPlacing: (v: boolean) => void
   panelsHere: () => void
@@ -28,6 +31,8 @@ export const useView = create<ViewState>((set, get) => ({
   placing: false,
   placeRequest: 0,
   panelsRequest: 0,
+  environment: true,
+  setEnvironment: (environment) => set({ environment }),
   setSize: (size) => set({ size, placing: false, placeRequest: get().placeRequest + 1 }),
   setPlacing: (placing) => set({ placing }),
   panelsHere: () => set({ panelsRequest: get().panelsRequest + 1 }),

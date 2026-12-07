@@ -49,6 +49,8 @@ export interface RaceManifest {
   country: string
   sessionKey: number
   youtube?: string
+  /** true when environment.json (buildings etc. from OpenStreetMap) exists */
+  environment?: boolean
   t0: string // ISO timestamp of sample 0
   dt: number // seconds between samples
   samples: number // samples per driver
@@ -175,3 +177,25 @@ export interface TimingData {
 export function youtubeLink(r: { year: number; name: string; youtube?: string }): string {
   return r.youtube ?? `https://www.youtube.com/@Formula1/search?query=${encodeURIComponent(`${r.year} ${r.name} race highlights`)}`
 }
+
+// ---------- environment.json: surroundings from OpenStreetMap ----------
+
+export type EnvKind = 'building' | 'grandstand' | 'wood' | 'water'
+
+export interface EnvFeature {
+  kind: EnvKind
+  /** metres above the ground (0 for water) */
+  height: number
+  /** footprint, counter-clockwise, flat [x0, y0, x1, y1, …] in track units (1/10 m) */
+  points: number[]
+}
+
+export interface EnvironmentData {
+  attribution: string
+  /** RMS distance (m) between our centre line and the OSM race track after fitting */
+  fitError: number
+  features: EnvFeature[]
+}
+
+/** Margin of the base plate around the track, in model metres at table size (0.8 m). */
+export const PLATE_MARGIN = 0.1

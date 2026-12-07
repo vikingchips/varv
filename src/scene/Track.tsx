@@ -1,16 +1,17 @@
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import { BufferAttribute, BufferGeometry, Color, Shape, ShapeGeometry, Vector3 } from 'three'
-import type { TrackData, TrackStatusEntry } from '../../shared/format.ts'
+import { PLATE_MARGIN, type TrackData, type TrackStatusEntry } from '../../shared/format.ts'
 import type { Race } from '../data/loadRace.ts'
 import { trackStatusAt } from '../data/raceState.ts'
 import { useClock } from '../playback/clock.ts'
-import { toModel, type ModelSpace } from './coords.ts'
+import { metres, toModel, type ModelSpace } from './coords.ts'
 import { labelTexture, noRaycast } from './labels.ts'
 
-export const TRACK_WIDTH = 0.011
-const PIT_WIDTH = 0.005
-const EDGE_WIDTH = 0.0016
+/** Real widths in metres; the model shows them true to scale like the cars. */
+export const TRACK_WIDTH_M = 13
+const PIT_WIDTH_M = 9
+const EDGE_FRACTION = 0.14 // coloured edge stripes, share of the track width
 
 const SECTOR_COLORS = ['#e8364f', '#2f9bff', '#b97cff'].map((c) => new Color(c))
 const FLAG_COLORS = {
@@ -112,6 +113,9 @@ export function paintEdges(track: TrackData, status: TrackStatusEntry, colors: F
 export function Track({ race, ms }: { race: Race; ms: ModelSpace }) {
   const { track } = race
   const geo = useMemo(() => {
+    const TRACK_WIDTH = metres(ms, TRACK_WIDTH_M)
+    const PIT_WIDTH = metres(ms, PIT_WIDTH_M)
+    const EDGE_WIDTH = TRACK_WIDTH * EDGE_FRACTION
     const center = toVectors(ms, track.centerline)
     const left = offsets(center, true, TRACK_WIDTH / 2)
     const right = offsets(center, true, -TRACK_WIDTH / 2)
@@ -134,7 +138,7 @@ export function Track({ race, ms }: { race: Race; ms: ModelSpace }) {
 
     // Finish line: a white bar across the track at index 0.
     const dir = new Vector3().subVectors(center[1], center[center.length - 1]).setY(0).normalize()
-    const finish = { position: center[0].clone().setY(center[0].y + 0.0005), angle: Math.atan2(-dir.z, dir.x) }
+    const finish = { position: center[0].clone().setY(center[0].y + 0.0005), angle: Math.atan2(-dir.z, dir.x), width: TRACK_WIDTH * 1.25 }
 
     const corners = track.corners.map((c) => {
       const p = center[c.index]
@@ -193,7 +197,7 @@ export function Track({ race, ms }: { race: Race; ms: ModelSpace }) {
         </mesh>
       ))}
       <mesh position={geo.finish.position} rotation={[0, geo.finish.angle, 0]}>
-        <boxGeometry args={[0.0025, 0.0008, TRACK_WIDTH * 1.25]} />
+        <boxGeometry args={[0.0025, 0.0008, geo.finish.width]} />
         <meshBasicMaterial color="#ffffff" toneMapped={false} />
       </mesh>
       {geo.corners.map((c) => (
@@ -214,7 +218,7 @@ function CornerLabel({ text, position }: { text: string; position: Vector3 }) {
 }
 
 /** Rounded base plate under the track; it is what you grab to move the model. */
-export function basePlateGeometry(ms: ModelSpace, margin = 0.06): ShapeGeometry {
+export function basePlateGeometry(ms: ModelSpace, margin = PLATE_MARGIN): ShapeGeometry {
   const w = ms.halfX + margin
   const d = ms.halfZ + margin
   const r = 0.05

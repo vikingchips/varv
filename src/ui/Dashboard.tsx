@@ -3,7 +3,7 @@ import { signal } from '@preact/signals-core'
 import { useFrame } from '@react-three/fiber'
 import { Container, Text } from '@react-three/uikit'
 import { Slider } from '@react-three/uikit-default'
-import { ChevronLeft, ChevronRight, Lock, LockOpen, LogOut, MapPin, Pause, PanelsTopLeft, Play, RotateCcw, RotateCw } from '@react-three/uikit-lucide'
+import { Building2, ChevronLeft, ChevronRight, Lock, LockOpen, LogOut, MapPin, Pause, PanelsTopLeft, Play, RotateCcw, RotateCw } from '@react-three/uikit-lucide'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { Telemetry } from '../../shared/format.ts'
 import { loadTelemetry, type Race } from '../data/loadRace.ts'
@@ -147,7 +147,7 @@ export function MainPanel({ race, inXR, onExit }: { race: Race; inXR: boolean; o
       </Container>
 
       {inXR && <Controls race={race} inXR onExit={onExit} />}
-      {inXR && <ViewControls />}
+      {inXR && <ViewControls race={race} />}
     </Panel>
   )
 }
@@ -224,8 +224,22 @@ export function ControlBar({ race }: { race: Race }) {
   )
 }
 
+/** Shows / hides the buildings around the track (only for races that have them). */
+function EnvironmentButton({ race }: { race: Race }) {
+  const on = useView((s) => s.environment)
+  if (!race.manifest.environment) return null
+  return (
+    <Button onClick={() => useView.getState().setEnvironment(!on)} active={on}>
+      <Building2 width={18} height={18} color={C.text} />
+      <Text fontSize={13} color={C.text}>
+        Omgivning
+      </Text>
+    </Button>
+  )
+}
+
 /** AR only: model size presets, placement mode, bring the panels. */
-function ViewControls() {
+function ViewControls({ race }: { race: Race }) {
   const size = useView((s) => s.size)
   const placing = useView((s) => s.placing)
   const { setSize, setPlacing, panelsHere } = useView.getState()
@@ -255,6 +269,7 @@ function ViewControls() {
             Panelerna hit
           </Text>
         </Button>
+        <EnvironmentButton race={race} />
       </Container>
     </Container>
   )
@@ -315,6 +330,7 @@ function Controls({ race, inXR, onExit }: { race: Race; inXR: boolean; onExit?: 
             {`${speed}×`}
           </Text>
         </Button>
+        {!inXR && <EnvironmentButton race={race} />}
         <Button onClick={() => setLocked(!locked)} active={locked}>
           {locked ? <Lock {...icon} /> : <LockOpen {...icon} />}
         </Button>
@@ -350,6 +366,11 @@ export function SidePanel({ race }: { race: Race }) {
       {selected != null ? <TelemetryView race={race} driverNumber={selected} /> : <Text fontSize={13} color={C.muted}>Välj en förare i listan eller tryck på en bil för telemetri.</Text>}
       <Container height={1} backgroundColor={C.panelBorder} />
       <RaceControlFeed race={race} />
+      {race.manifest.environment && (
+        <Text fontSize={10} color={C.muted}>
+          Byggnader och miljö © OpenStreetMap contributors
+        </Text>
+      )}
     </Panel>
   )
 }

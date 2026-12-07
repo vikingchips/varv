@@ -4,6 +4,7 @@ import type { Group } from 'three'
 import type { Race } from '../data/loadRace.ts'
 import { useClock } from '../playback/clock.ts'
 import { Cars } from './Cars.tsx'
+import { Environment } from './Environment.tsx'
 import { modelSpace } from './coords.ts'
 import { basePlateGeometry, Track } from './Track.tsx'
 import { useView } from './view.ts'
@@ -32,6 +33,7 @@ export const RaceModel = forwardRef<Group, { race: Race }>(function RaceModel({ 
           <meshStandardMaterial color={locked ? '#0c0d10' : '#12151b'} roughness={0.95} transparent opacity={big ? 0.4 : 0.82} depthWrite={!big} />
         </mesh>
       </Handle>
+      <Environment race={race} ms={ms} />
       <Track race={race} ms={ms} />
       <Cars race={race} ms={ms} />
     </HandleTarget>
